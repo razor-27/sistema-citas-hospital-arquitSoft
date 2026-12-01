@@ -60,8 +60,8 @@ describe('AuditoriaListener', () => {
   });
 
   it('debe registrar evento cuando se publica cita.reservada', async () => {
-    await eventBus.publish({
-      tipo: 'cita.reservada',
+    await eventBus.publicar({
+      nombre: 'cita.reservada',
       payload: {
         citaId: 'cita-1',
         codigoReserva: 'CIT-ABC123',
@@ -69,7 +69,7 @@ describe('AuditoriaListener', () => {
         usuarioDni: '12345678',
         estadoNuevo: 'CONFIRMADA',
       },
-      ocurridoEn: new Date().toISOString(),
+      ocurridoEn: new Date(),
     });
 
     // Permitir que el handler async se ejecute
@@ -82,11 +82,11 @@ describe('AuditoriaListener', () => {
   });
 
   it('debe registrar múltiples eventos de tipos distintos', async () => {
-    for (const tipo of ['cita.reservada', 'cita.cancelada', 'cita.checkin'] as const) {
-      await eventBus.publish({
-        tipo,
+    for (const nombre of ['cita.reservada', 'cita.cancelada', 'cita.checkin'] as const) {
+      await eventBus.publicar({
+        nombre,
         payload: { citaId: 'cita-1', codigoReserva: 'CIT-XY9999' },
-        ocurridoEn: new Date().toISOString(),
+        ocurridoEn: new Date(),
       });
     }
 
@@ -103,19 +103,19 @@ describe('AuditoriaListener', () => {
     jest.spyOn(repo, 'registrar').mockRejectedValueOnce(new Error('DB no disponible'));
 
     await expect(
-      eventBus.publish({
-        tipo: 'cita.reservada',
+      eventBus.publicar({
+        nombre: 'cita.reservada',
         payload: { citaId: 'cita-err' },
-        ocurridoEn: new Date().toISOString(),
+        ocurridoEn: new Date(),
       }),
     ).resolves.not.toThrow();
   });
 
   it('debe poder consultar por código de reserva', async () => {
-    await eventBus.publish({
-      tipo: 'cita.reservada',
+    await eventBus.publicar({
+      nombre: 'cita.reservada',
       payload: { citaId: 'c1', codigoReserva: 'CIT-TEST01' },
-      ocurridoEn: new Date().toISOString(),
+      ocurridoEn: new Date(),
     });
     await new Promise((r) => setImmediate(r));
 

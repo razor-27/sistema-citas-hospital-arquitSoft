@@ -48,10 +48,10 @@ describe('NotificacionesConsumer — Reintentos y DLQ', () => {
     consumer = module.get(NotificacionesConsumer);
     consumer.onModuleInit();
 
-    await eventBus.publish({
-      tipo: 'cita.reservada',
+    await eventBus.publicar({
+      nombre: 'cita.reservada',
       payload: { citaId: 'c1', codigoReserva: 'CIT-OK0001', pacienteTelefono: '+51999000111' },
-      ocurridoEn: new Date().toISOString(),
+      ocurridoEn: new Date(),
     });
 
     await new Promise((r) => setImmediate(r));
@@ -84,10 +84,10 @@ describe('NotificacionesConsumer — Reintentos y DLQ', () => {
     });
     consumer.onModuleInit();
 
-    await eventBus.publish({
-      tipo: 'cita.reservada',
+    await eventBus.publicar({
+      nombre: 'cita.reservada',
       payload: { citaId: 'c2', codigoReserva: 'CIT-FAIL01', pacienteTelefono: '+51999000222' },
-      ocurridoEn: new Date().toISOString(),
+      ocurridoEn: new Date(),
     });
 
     // Esperar procesamiento async
@@ -118,10 +118,10 @@ describe('NotificacionesConsumer — Reintentos y DLQ', () => {
     consumer = module.get(NotificacionesConsumer);
     consumer.onModuleInit();
 
-    await eventBus.publish({
-      tipo: 'cita.reservada',
+    await eventBus.publicar({
+      nombre: 'cita.reservada',
       payload: { citaId: 'c3', codigoReserva: 'CIT-NOTEL' }, // sin teléfono
-      ocurridoEn: new Date().toISOString(),
+      ocurridoEn: new Date(),
     });
 
     await new Promise((r) => setImmediate(r));
