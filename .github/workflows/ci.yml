@@ -132,7 +132,40 @@ jobs:
           path: coverage/newman-report.json
 
   # ─────────────────────────────────────────────────────────────
-  # Job 3: Análisis de Seguridad (SAST) con CodeQL
+  # Job 3: Calidad Frontend (React + Vite + Vitest)
+  # ─────────────────────────────────────────────────────────────
+  frontend-quality:
+    name: Lint, Build y Pruebas Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar ESLint
+        run: npm run lint
+
+      - name: Compilar Frontend
+        run: npm run build
+
+      - name: Ejecutar pruebas unitarias Vitest
+        run: npm test
+
+  # ─────────────────────────────────────────────────────────────
+  # Job 4: Análisis de Seguridad (SAST) con CodeQL
   # ─────────────────────────────────────────────────────────────
   security-scan:
     name: Análisis de Seguridad SAST (CodeQL)

@@ -8,6 +8,7 @@ export interface EnvConfig {
   JWT_EXPIRES_IN: string;
   LOCK_TTL_MS: number;
   CACHE_TTL_SEC: number;
+  CORS_ORIGIN: string;
 }
 
 const REQUIRED_VARS = ['DATABASE_URL', 'REDIS_URL', 'JWT_SECRET'] as const;
@@ -52,5 +53,6 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     JWT_EXPIRES_IN: String(config.JWT_EXPIRES_IN ?? '1h'),
     LOCK_TTL_MS: lockTtlMs,
     CACHE_TTL_SEC: cacheTtlSec,
+    CORS_ORIGIN: String(config.CORS_ORIGIN ?? 'http://localhost:5173'),
   };
 }
