@@ -19,6 +19,7 @@ export function registerUnauthorizedHandler(handler: UnauthorizedHandler): void 
 }
 
 const STORAGE_KEY = 'citas_hospital_sesion';
+const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/+$/, '');
 
 export function getStoredToken(): string | null {
   try {
@@ -45,7 +46,8 @@ export async function apiRequest<T>(
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(path, {
+  const url = path.startsWith('http') ? path : `${API_BASE_URL}${path}`;
+  const response = await fetch(url, {
     ...options,
     headers,
   });

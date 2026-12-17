@@ -13,23 +13,30 @@ export const REDIS_CLIENT = 'REDIS_CLIENT';
     {
       provide: PG_POOL,
       inject: [ConfigService],
-      useFactory: (config: ConfigService): Pool =>
-        new Pool({
-          connectionString: config.getOrThrow<string>('DATABASE_URL'),
+      useFactory: (config: ConfigService): Pool => {
+        const connectionString = config.getOrThrow<string>('DATABASE_URL');
+        const isProd = config.get<string>('NODE_ENV') === 'production';
+        return new Pool({
+          connectionString,
+          ssl: isProd ? { rejectUnauthorized: false } : undefined,
           max: 20,
           idleTimeoutMillis: 30000,
           connectionTimeoutMillis: 3000,
-        }),
+        });
+      },
     },
     {
       provide: REDIS_CLIENT,
       inject: [ConfigService],
-      useFactory: (config: ConfigService): Redis =>
-        new Redis(config.getOrThrow<string>('REDIS_URL'), {
+      useFactory: (config: ConfigService): Redis => {
+        const redisUrl = config.getOrThrow<string>('REDIS_URL');
+        return new Redis(redisUrl, {
+          tls: redisUrl.startsWith('rediss://') ? { rejectUnauthorized: false } : undefined,
           lazyConnect: true,
           maxRetriesPerRequest: 2,
           connectTimeout: 3000,
-        }),
+        });
+      },
     },
     {
       provide: EVENT_BUS,
